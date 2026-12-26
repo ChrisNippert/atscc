@@ -10,7 +10,7 @@
 
 /* ------------------------------------------------------------------ model */
 
-const PALETTE = ["#b8372c", "#2f6b4f", "#d99a2b", "#4a78b5", "#8a4f9e", "#e07b39", "#2a9d9d", "#a0527c", "#6b7a2a", "#5b5b8f"]
+const PALETTE = ["#b8372c", "#2f6b4f", "#d99a2b", "#4a78b5", "#8a4f9e", "#e07b39", "#2a9d9d", "#a0527c", "#6b7a2a", "#5b5b8f", "#1b998b", "#7a6c5d", "#d1495b", "#3d5a80"]
 const colorOf = Object.fromEntries(sortedData.participants.map((p, i) => [p, PALETTE[i % PALETTE.length]]))
 const fmt = x => x.toFixed(2)
 const mm = x => fmt(x) + " mm"
@@ -242,7 +242,7 @@ function renderWinners() {
                 const sub = y.override ? "won by sudden death" : cut !== null ? mm(cut) : "no cuts recorded"
                 const others = y.standings.slice(1, 3).map((p, k) => `${ordinal(k + 2)}: ${E(p)}`).join(" &middot; ")
                 const kind = y.kind === "best" ? "best cuts only" : y.kind === "standings" ? "standings only" : ""
-                return `<li style="--c:${c}"><span class="dot">1</span><div><strong>${y.year}</strong> <span class="who">${E(y.winner)}</span><br><small>${sub}${others ? " &middot; " + others : ""}${kind ? " &middot; <em>" + kind + "</em>" : ""}</small></div></li>`
+                return `<li style="--c:${c}"><span class="dot">1</span><div><strong><a href="statistics_year.html?year=${y.year}">${y.year}</a></strong> <span class="who">${E(y.winner)}</span><br><small>${sub}${others ? " &middot; " + others : ""}${kind ? " &middot; <em>" + kind + "</em>" : ""}</small></div></li>`
             }).join("") + `</ol>`
         }
         const colW = 118
@@ -255,7 +255,7 @@ function renderWinners() {
             const c = colorOf[y.winner]
             const places = y.standings.slice(0, 3).map((p, k) => `${k + 1}. ${E(p)}${y.data && Number.isFinite(y.data[p].bestCut) ? ` (${fmt(y.data[p].bestCut)})` : ""}`).join("<br>")
             const t = `<strong>${y.year}</strong><br>${places}${y.note ? `<br><em>${E(y.note)}</em>` : ""}`
-            s += `<text x="${X(i)}" y="30" text-anchor="middle" font-weight="700" font-size="15">${y.year}</text>`
+            s += `<a href="statistics_year.html?year=${y.year}"><text class="year-text" x="${X(i)}" y="30" text-anchor="middle" font-weight="700" font-size="15" style="fill:var(--red)">${y.year}</text></a>`
             s += `<circle class="hit" cx="${X(i)}" cy="62" r="17" fill="${c}" stroke="#fff" stroke-width="3" ${tip(t)}/><text x="${X(i)}" y="67" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" pointer-events="none" style="fill:#fff">1</text>`
             s += `<text x="${X(i)}" y="100" text-anchor="middle" font-weight="700" font-size="14" style="fill:${c}">${E(y.winner)}</text>`
             const cut = y.data && Number.isFinite(y.data[y.winner].bestCut) ? y.data[y.winner].bestCut : null
@@ -267,7 +267,7 @@ function renderWinners() {
         })
         return svg(width, h, s, "Winner of each year")
     })
-    document.getElementById("winners-note").textContent = "Hover or tap a year for the top three. Cut shown is the winner's thinnest; where the winner was decided by a sudden-death round, it says so instead."
+    document.getElementById("winners-note").textContent = "Hover or tap a year for the top three; click a year for its box plot. Cut shown is the winner's thinnest; where the winner was decided by a sudden-death round, it says so instead."
 }
 
 /* ------------------------------------------------------------------ people cards */

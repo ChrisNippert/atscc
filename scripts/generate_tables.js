@@ -2,7 +2,7 @@
  * Generates the result tables for each year (index.html and archives.html).
  */
 
-function createTable(tablesDiv, year) {
+function createTable(tablesDiv, year, withYearLink = true) {
     const yearData = sortedData[year]
     const hasCuts = !!yearData.data
     const people = yearData.standings
@@ -28,7 +28,7 @@ function createTable(tablesDiv, year) {
     const section = document.createElement("section")
     section.className = "card year-block"
     section.innerHTML = `
-        <h2>${year} Results</h2>
+        <h2>${year} Results${withYearLink ? ` <a class="year-link" href="statistics_year.html?year=${year}">Year stats</a>` : ""}</h2>
         <div class="table-scroll">
             <table class="data">
                 ${yearData.note ? `<caption>${escapeHtml(yearData.note)}</caption>` : ""}

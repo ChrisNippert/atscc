@@ -235,6 +235,10 @@ select.pick:hover, .h2h-controls select:hover { border-color: var(--green); }
 #tip.show { opacity: 1; transform: none; }
 noscript .note { margin: 14px; }
 
+.year-link { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; font-size: .85rem; font-weight: 600; margin-left: 8px; white-space: nowrap; }
+.chart .year-text { cursor: pointer; text-decoration: underline; }
+#plot { width: 100%; }
+
 /* ---------- home: history/rules switch ---------- */
 .switch { display: none; }
 
@@ -270,3 +274,5 @@ noscript .note { margin: 14px; }
 }
 @media (max-width: 359px) { .pstats { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } body::before { animation: none; display: none; } }
+.chart.scroll:has(.vtl) { overflow-x: hidden; }
+section.card:has(#plot) { overflow: hidden; }

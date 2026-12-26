@@ -20,7 +20,8 @@ function escapeHtml(s) {
 }
 
 function buildNav() {
-    const here = location.pathname.split("/").pop() || "index.html"
+    let here = location.pathname.split("/").pop() || "index.html"
+    if (here === "statistics_year.html") here = "statistics.html"
     const nav = document.getElementById("site-nav")
     if (!nav) return
     nav.className = "site-nav"
