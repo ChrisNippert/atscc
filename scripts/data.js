@@ -268,7 +268,7 @@ const allData = {
 
 // Some basic statistics functions
 const mean = xs => xs.reduce((a,b) => a + b, 0) / (xs.length || 1);
-const median = xs => xs.length === 0 ? NaN : xs.toSorted()[Math.floor(xs.length / 2)];
+const median = xs => xs.length === 0 ? NaN : xs.toSorted((a, b) => a - b)[Math.floor(xs.length / 2)];
 const min  = xs => xs.reduce((a,b) => Math.min(a,b), Infinity);
 const max  = xs => xs.reduce((a,b) => Math.max(a,b), -Infinity);
 
@@ -297,11 +297,11 @@ sortedData.years.forEach(year => {
             // Filter cuts to just numeric values
             sortedData[year].data[person].cutsNumeric = sortedData[year].data[person].cuts.filter(x => typeof x === "number") // js moment :)
             // Save off best numeric cut value
-            sortedData[year].data[person].bestCut = sortedData[year].data[person].cutsNumeric.toSorted()[0] ?? NaN // Handle if someone never gets on the board? not worrying about this for now
+            sortedData[year].data[person].bestCut = sortedData[year].data[person].cutsNumeric.toSorted((a, b) => a - b)[0] ?? NaN // Handle if someone never gets on the board? not worrying about this for now
         })
         // Get standings for each year, unless there is an override (see 2024)
         if (!sortedData[year].standings)
-            sortedData[year].standings = sortedData[year].participants.toSorted((a, b) => sortedData[year].data[a].bestCut - sortedData[year].data[b].bestCut)
+            sortedData[year].standings = sortedData[year].participants.toSorted((a, b) => (sortedData[year].data[a].bestCut || Infinity) - (sortedData[year].data[b].bestCut || Infinity)) // people with no numeric cut (NaN) go last
     }
 })
 

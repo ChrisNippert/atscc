@@ -1,69 +1,40 @@
 /*
- * Generates the tables for each year of records for the archives.html page.
+ * Generates the result tables for each year (index.html and archives.html).
  */
 
 function createTable(tablesDiv, year) {
-    // Create year results title
-    let title = document.createElement("h1")
-    title.classList.add("h1", "p-2")
-    title.innerHTML = year + " Results"
-    tablesDiv.appendChild(title)
-    
-    let yearData = sortedData[year]
+    const yearData = sortedData[year]
+    const hasCuts = !!yearData.data
+    const people = yearData.standings
+    const link = person => `<a href="statistics.html?person=${encodeURIComponent(person)}">${escapeHtml(person)}</a>`
 
-    // Create base table with caption
-    let table = document.createElement("table")
-    table.classList.add("table", "table-striped")
-    if (yearData.note) {
-        let caption = document.createElement("caption")
-        caption.innerHTML = yearData.note
-        table.caption = caption
-    }
-
-    // Handle standings-only data
-    if (!yearData.data) {
-        let thead = document.createElement("thead")
-        thead.innerHTML = `
-                    <tr>
-                        <th scope="col">Place</th>
-                        <th scope="col">Person</th>
-                    </tr>`
-        table.appendChild(thead)
-
-        let tbody = document.createElement("tbody")
-        yearData.standings.forEach((person, i) => {
-            tbody.innerHTML += `
-                    <tr>
-                        <th scope="row">${i + 1}</th>
-                        <td><a class="nav-link" href="statistics.html?person=${person}">${person}</a></td>
-                    </tr>`
+    let head = `<th scope="col">Place</th><th scope="col">Person</th>`
+    let rows
+    if (!hasCuts) {
+        rows = people.map((person, i) => `<tr><th scope="row">${i + 1}</th><td>${link(person)}</td></tr>`)
+    } else {
+        const rounds = Math.max(...people.map(p => yearData.data[p].cuts.length))
+        head += Array.from({ length: rounds }, (_, n) => `<th scope="col" class="num">Round ${n + 1}</th>`).join("")
+        rows = people.map((person, i) => {
+            const d = yearData.data[person]
+            const cells = d.cuts.map(cut => {
+                if (typeof cut !== "number") return `<td class="num dq">${escapeHtml(cut)}</td>`
+                return `<td class="num${cut === d.bestCut ? " best" : ""}">${cut}</td>`
+            }).join("")
+            return `<tr><th scope="row">${i + 1}</th><td>${link(person)}</td>${cells}</tr>`
         })
-        table.appendChild(tbody)
     }
 
-    // Handle cuts data
-    else {
-        const people = yearData.standings
-        let thead = document.createElement("thead")
-        thead.innerHTML = `
-                    <tr>
-                        <th scope="col">Place</th>
-                        <th scope="col">Person</th>
-                        ${yearData.data[people[0]].cuts.map((a, n) => `<th scope="col">Round ${n + 1}</th>`).join("\n")}
-                    </tr>`
-        table.appendChild(thead)
-        
-        let tbody = document.createElement("tbody")
-        people.forEach((person, i) => {
-            tbody.innerHTML += `
-                    <tr>
-                        <th scope="row">${i + 1}</th>
-                        <td><a class="nav-link" href="statistics.html?person=${person}">${person}</a></td>
-                        ${yearData.data[person].cuts.map((cut) => `<td>${cut == yearData.data[person].bestCut ? `<strong>${cut}</strong>` : cut}</td>`).join("\n")}
-                    </tr>`
-        })
-        table.appendChild(tbody)
-    }
-
-    tablesDiv.appendChild(table)    
+    const section = document.createElement("section")
+    section.className = "card year-block"
+    section.innerHTML = `
+        <h2>${year} Results</h2>
+        <div class="table-scroll">
+            <table class="data">
+                ${yearData.note ? `<caption>${escapeHtml(yearData.note)}</caption>` : ""}
+                <thead><tr>${head}</tr></thead>
+                <tbody>${rows.join("")}</tbody>
+            </table>
+        </div>`
+    tablesDiv.appendChild(section)
 }

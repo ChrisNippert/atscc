@@ -2,112 +2,69 @@
 <html lang="en">
 
 <head>
-    <title>ATSCC</title>
-    
-    <!--icon-->
-    <link rel="icon" href="images/favicon.jpg" type="image/jpg">
-
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-
-    <!--Import bootstrap-->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
-        integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-        integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"
-        integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"
-        integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
-        crossorigin="anonymous"></script>
-
-    <!-- import index.css -->
-    <link rel="stylesheet" href="index.css">
-    
-    <!--Import data-->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ATSCC</title>
+    <link rel="icon" href="images/favicon.jpg" type="image/jpg">
+    <link rel="stylesheet" href="site.css">
     <script src="./scripts/data.js"></script>
+    <script src="./scripts/site.js"></script>
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="#">ATSCC</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
-            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav">
-                <li class="nav-item active">
-                    <a class="nav-link active" href="#">Home <span class="sr-only">(current)</span></a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="archives.html">Archives</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="resources.html">Resources</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="statistics.html">Statistics</a>
-                </li>
-            </ul>
+    <nav id="site-nav"></nav>
+    <noscript><div class="note">This site needs JavaScript to show the navigation and results.</div></noscript>
+    <main class="wrap">
+        <div class="hero">
+            <h1 id="title">Annual Turkey Sausage Cutting Competition</h1>
         </div>
-    </nav>
-    <div class="container text-center">
-        <div class="jumbotron h1" id="title">th Annual Turkey Sausage Cutting Competition</div>
-        <script>
-            const title = document.getElementById("title")
-            title.innerHTML = (sortedData.years.at(-1) - 2016) + title.innerHTML // I'm not handling st/nd/rd :)
-        </script>
-        <div class="row text-blob">
-            <div class="col-sm-6">
-                <h3 class="h3">History</h3>
-                <p class="h5">
+        <div class="cols">
+            <section class="card">
+                <h3>History</h3>
+                <p>
                     Once upon a time, the Nippert household had a spare turkey sausage in their fridge,
                     and so they took it out and cut a thin slice. They then thought that they could make this into a
                     competition;
                     And thus, the Annual Turkey Sausage Cutting Competition was born.
                 </p>
-            </div>
-            <div class="col-sm-6">
-                <h3 class="h3">Rules</h3>
-                <p class="h5">
-                    Take turns cutting the sausage as thin as possible with at least 80% of the sausage in tact The thinnest slice after 3 rounds is declared winner. Error is considered +- 0.2mm. If there is a tie, a sudden death round occurs where each contestant must cut yet another slice in a fierce head to head scenario.
+            </section>
+            <section class="card">
+                <h3>Rules</h3>
+                <p>
+                    Take turns cutting the sausage as thin as possible with at least 80% of the sausage in tact. The thinnest slice after 3 rounds is declared winner. Error is considered +- 0.2mm. If there is a tie, a sudden death round occurs where each contestant must cut yet another slice in a fierce head to head scenario.
                 </p>
-            </div>
+            </section>
         </div>
-        <div class="text-blob text-center h1 p-3">
-            <row>
-                Images
-            </row>
-            <!--bootstrap quote-->
-            <div class="row">
-                <div class="col-sm-6">
-                    <img src="images/winner.jpg" class="img-fluid" alt="Responsive image">
-                    <blockquote class="blockquote">
-                        <p class="mb-0">"I like turkey sausage."</p>
-                        <footer class="blockquote footer">- Brian</footer>
+        <section class="card">
+            <h2>Images</h2>
+            <div class="cols">
+                <figure class="figure" style="margin:0">
+                    <img src="images/winner.jpg" alt="A winner holding up the sausage">
+                    <blockquote>
+                        <p>"I like turkey sausage."</p>
+                        <footer>- Brian</footer>
                     </blockquote>
-                </div>
-                <div class="col-sm-6">
-                    <img src="images/slice.png" class="img-fluid" alt="Responsive image">
-                    <blockquote class="blockquote">
-                        <p class="mb-0">"I would have won, but my sausage fingers got in the way."</p>
-                        <footer class="blockquote footer">- Bobby Z</footer>
+                </figure>
+                <figure class="figure" style="margin:0">
+                    <img src="images/slice.png" alt="A very thin slice of sausage">
+                    <blockquote>
+                        <p>"I would have won, but my sausage fingers got in the way."</p>
+                        <footer>- Bobby Z</footer>
                     </blockquote>
-                </div>
+                </figure>
             </div>
-        </div>
+        </section>
+        <div id="tables-div"></div>
+    </main>
 
-        <div class="row text-blob text" id="tables-div"></div>
-    </div>
-    
-    <!-- Generate table of latest year -->
     <script src="./scripts/generate_tables.js"></script>
     <script>
+        const title = document.getElementById("title")
+        title.textContent = ordinal(sortedData.years.at(-1) - 2016) + " " + title.textContent
+        document.title = "ATSCC - " + title.textContent
         createTable(document.getElementById("tables-div"), sortedData.years.at(-1))
     </script>
+    <footer class="site-foot">Cut thin. Cut fair. Cut turkey sausage.</footer>
 </body>
 
 </html>
