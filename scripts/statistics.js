@@ -186,7 +186,7 @@ function renderRecords() {
         const X = i => m.l + step * (i + 0.5)
         const Y = v => m.t + (v - lo) / (hi - lo) * (h - m.t - m.b)
         let s = `<g class="axis">`
-        niceTicks(lo, hi, 5).forEach(t => { s += `<line class="gridline" x1="${m.l}" x2="${w - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text class="tick" x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${t.toFixed(1)}</text>` })
+        Array.from({ length: Math.round((hi - lo) / 0.2) + 1 }, (_, k) => +(lo + k * 0.2).toFixed(1)).forEach(t => { s += `<line class="gridline" x1="${m.l}" x2="${w - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text class="tick" x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${t.toFixed(1)}</text>` })
         s += `<text class="tick" transform="translate(11 ${(m.t + h - m.b) / 2}) rotate(-90)" text-anchor="middle">mm (thinner is higher)</text></g>`
         // record step line
         let path = ""
