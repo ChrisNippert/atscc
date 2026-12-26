@@ -169,3 +169,51 @@ table.data.sortable th[aria-sort="descending"]::after { content: " \25BC"; font-
 noscript .note { margin: 14px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* details note */
+details.note summary { cursor: pointer; font-weight: 700; min-height: 28px; }
+details.note p { margin: 6px 0 0; }
+
+/* vertical winners timeline (phones) */
+.vtl { list-style: none; margin: 0; padding: 0 0 0 6px; position: relative; text-align: left; }
+.vtl::before { content: ""; position: absolute; left: 24px; top: 18px; bottom: 18px; width: 4px; background: var(--line); border-radius: 2px; }
+.vtl li { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 6px 0; }
+.vtl .dot { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 700; display: grid; place-items: center; border: 3px solid var(--card); z-index: 1; }
+.vtl .who { color: var(--c); font-weight: 700; margin-left: 4px; }
+.vtl small { color: var(--muted); font-size: .85rem; line-height: 1.3; display: inline-block; }
+
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+    .site-nav { flex-wrap: nowrap; padding: 0 8px; gap: 0; }
+    .site-nav .brand { font-size: 1rem; letter-spacing: .06em; padding: 12px 6px; }
+    .site-nav .links { flex-wrap: nowrap; gap: 0; }
+    .site-nav .links a { padding: 12px 8px; font-size: .88rem; border-radius: 10px; }
+    .wrap { padding: 10px 8px 32px; }
+    .hero { padding: 16px 10px; margin-bottom: 10px; }
+    .card { padding: 12px 11px; margin-bottom: 10px; }
+    .card h2 { font-size: 1.2rem; }
+    .cols { gap: 10px; }
+    table.data th, table.data td { padding: 8px 6px; font-size: .9rem; }
+    .chart svg { max-width: 100%; }
+
+    /* leaderboard as cards */
+    table.data.leader, table.data.leader tbody { display: block; }
+    table.data.leader thead { display: block; margin-bottom: 8px; }
+    table.data.leader thead tr { display: flex; flex-wrap: wrap; gap: 6px; }
+    table.data.leader thead th { border: 1px solid var(--line); border-radius: 999px; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; }
+    table.data.leader tbody tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 8px; padding: 10px 6px; border-bottom: 1px solid var(--line); background: none !important; }
+    table.data.leader td { border: 0; padding: 0; text-align: left; white-space: normal; }
+    table.data.leader td.name { grid-column: 1 / -1; font-weight: 700; font-size: 1.05rem; padding-bottom: 4px; }
+    table.data.leader td.name a { display: inline-block; padding: 8px 0; }
+    table.data.leader td[data-label]::before { content: attr(data-label); display: block; font-size: .72rem; color: var(--muted); }
+    table.data.leader .winbar { display: none; }
+
+    .people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .person { padding: 8px 9px; }
+    .person dl { font-size: .8rem; gap: 2px 6px; }
+    .person dd small { display: block; }
+    .person h3 { flex-direction: column; font-size: 1rem; }
+    .person .stat-note { font-size: .78rem; }
+    .h2h-controls select { min-height: 44px; }
+}
+@media (max-width: 359px) { .people-grid { grid-template-columns: 1fr; } }

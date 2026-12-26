@@ -99,9 +99,10 @@ function renderHeader() {
         if (y.kind === "standings") return `${y.year}: standings only, no cuts were recorded.${y.standings.length === 1 ? " Only the winner is on record." : ""}`
         return `${y.year}: ${y.note ?? ""}${y.override ? ` ${y.winner} is recorded as the winner.` : ""}`
     })
-    const box = document.createElement("div")
+    const box = document.createElement("details")
     box.className = "note"
-    box.innerHTML = `<strong>Reading the numbers:</strong><br>` + lines.map(E).join("<br>")
+    box.open = !window.matchMedia("(max-width: 700px)").matches
+    box.innerHTML = `<summary>Reading the numbers: how the irregular years are handled</summary>` + lines.map(l => `<p>${E(l)}</p>`).join("")
     document.querySelector(".hero").after(box)
 }
 
@@ -131,15 +132,15 @@ function renderLeaderboard() {
             if (r) return r
             return b.wins - a.wins || b.podiums - a.podiums || cmpNum(a.bestEver, b.bestEver) || a.name.localeCompare(b.name)
         })
-        host.innerHTML = `<table class="data sortable"><thead><tr>${cols.map(c =>
-            `<th scope="col" data-key="${c.key}" class="${c.text ? "" : "num"}" tabindex="0"${sort.key === c.key ? ` aria-sort="${sort.dir === 1 ? "ascending" : "descending"}"` : ""}>${c.label}</th>`).join("")}</tr></thead><tbody>${rows.map((p, i) => `
+        host.innerHTML = `<table class="data sortable leader"><thead><tr>${cols.map(c =>
+            `<th scope="col" data-key="${c.key}" class="${c.text ? "" : "num"}" tabindex="0" role="button"${sort.key === c.key ? ` aria-sort="${sort.dir === 1 ? "ascending" : "descending"}"` : ""}>${c.label}</th>`).join("")}</tr></thead><tbody>${rows.map((p, i) => `
             <tr>
-                <td><span style="color:${colorOf[p.name]}">&#9679;</span> <a href="?person=${encodeURIComponent(p.name)}#sec-people">${E(p.name)}</a></td>
-                <td class="num"><svg width="${maxWins * 9 + 2}" height="10" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><rect x="0" y="1" width="${p.wins * 9}" height="8" rx="3" fill="${colorOf[p.name]}"/></svg>${p.wins}</td>
-                <td class="num">${p.podiums}</td>
-                <td class="num">${Number.isFinite(p.bestEver) ? `<span class="best">${fmt(p.bestEver)}</span> <small>(${p.bestYear})</small>` : "&ndash;"}</td>
-                <td class="num">${Number.isFinite(p.avgBest) ? fmt(p.avgBest) : "&ndash;"}</td>
-                <td class="num">${p.entries.length}</td>
+                <td class="name"><span style="color:${colorOf[p.name]}">&#9679;</span> <a href="?person=${encodeURIComponent(p.name)}#sec-people">${E(p.name)}</a></td>
+                <td class="num" data-label="Wins"><svg class="winbar" width="${maxWins * 9 + 2}" height="10" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><rect x="0" y="1" width="${p.wins * 9}" height="8" rx="3" fill="${colorOf[p.name]}"/></svg>${p.wins}</td>
+                <td class="num" data-label="Podiums">${p.podiums}</td>
+                <td class="num" data-label="Best cut">${Number.isFinite(p.bestEver) ? `<span class="best">${fmt(p.bestEver)}</span> <small>(${p.bestYear})</small>` : "&ndash;"}</td>
+                <td class="num" data-label="Avg best cut">${Number.isFinite(p.avgBest) ? fmt(p.avgBest) : "&ndash;"}</td>
+                <td class="num" data-label="Years">${p.entries.length}</td>
             </tr>`).join("")}</tbody></table>`
         host.querySelectorAll("th[data-key]").forEach(th => {
             const go = () => {
@@ -179,13 +180,14 @@ function renderRecords() {
     })
 
     mount(host, w => {
-        const h = 300, m = { l: 48, r: 18, t: 22, b: 36 }
+        const small = w < 480
+        const h = small ? 260 : 300, m = { l: small ? 40 : 48, r: small ? 12 : 18, t: 22, b: 34 }
         const step = (w - m.l - m.r) / years.length
         const X = i => m.l + step * (i + 0.5)
         const Y = v => m.t + (v - lo) / (hi - lo) * (h - m.t - m.b)
         let s = `<g class="axis">`
         niceTicks(lo, hi, 5).forEach(t => { s += `<line class="gridline" x1="${m.l}" x2="${w - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text class="tick" x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${t.toFixed(1)}</text>` })
-        s += `<text class="tick" transform="translate(12 ${h / 2}) rotate(-90)" text-anchor="middle">cut (mm), thinner is higher up the page</text></g>`
+        s += `<text class="tick" transform="translate(11 ${(m.t + h - m.b) / 2}) rotate(-90)" text-anchor="middle">mm (thinner is higher)</text></g>`
         // record step line
         let path = ""
         progression.forEach((p, i) => {
@@ -197,9 +199,14 @@ function renderRecords() {
         s += `<path d="${path}" fill="none" stroke="#d99a2b" stroke-width="3" stroke-linejoin="round" stroke-dasharray="1 0"/>`
         progression.forEach((p, i) => {
             const y = p.y
-            s += `<text class="tick" x="${X(i)}" y="${h - 12}" text-anchor="middle">${y.year}</text>`
+            s += `<text class="tick" x="${X(i)}" y="${h - 12}" text-anchor="middle">${step < 44 ? "\u2019" + y.year.slice(2) : y.year}</text>`
             if (!y.thinnest) {
-                s += `<text class="tick" x="${X(i)}" y="${(m.t + h - m.b) / 2}" text-anchor="middle" font-style="italic">no cuts</text><text class="tick" x="${X(i)}" y="${(m.t + h - m.b) / 2 + 14}" text-anchor="middle" font-style="italic">recorded</text>`
+                // one label centred on each run of years without cuts
+                if (i > 0 && !progression[i - 1].y.thinnest) return
+                let j = i
+                while (j + 1 < years.length && !progression[j + 1].y.thinnest) j++
+                const cx = (X(i) + X(j)) / 2, cy = (m.t + h - m.b) / 2
+                s += `<text class="tick" x="${cx}" y="${cy}" text-anchor="middle" font-style="italic">no cuts</text><text class="tick" x="${cx}" y="${cy + 14}" text-anchor="middle" font-style="italic">recorded</text>`
                 return
             }
             const c = colorOf[y.thinnest.person]
@@ -220,6 +227,16 @@ function renderRecords() {
 function renderWinners() {
     const host = document.getElementById("winners")
     mount(host, w => {
+        if (w < 560) {
+            return `<ol class="vtl">` + years.map(y => {
+                const c = colorOf[y.winner]
+                const cut = y.data && Number.isFinite(y.data[y.winner].bestCut) ? y.data[y.winner].bestCut : null
+                const sub = y.override ? "won by sudden death" : cut !== null ? mm(cut) : "no cuts recorded"
+                const others = y.standings.slice(1, 3).map((p, k) => `${ordinal(k + 2)}: ${E(p)}`).join(" &middot; ")
+                const kind = y.kind === "best" ? "best cuts only" : y.kind === "standings" ? "standings only" : ""
+                return `<li style="--c:${c}"><span class="dot">1</span><div><strong>${y.year}</strong> <span class="who">${E(y.winner)}</span><br><small>${sub}${others ? " &middot; " + others : ""}${kind ? " &middot; <em>" + kind + "</em>" : ""}</small></div></li>`
+            }).join("") + `</ol>`
+        }
         const colW = 118
         const width = Math.max(w, years.length * colW + 20)
         const step = (width - 20) / years.length
