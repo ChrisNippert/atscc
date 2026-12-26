@@ -71,7 +71,20 @@ function setupTooltips() {
     window.addEventListener("scroll", hide, { passive: true })
 }
 
+/* Segmented switches (e.g. History/Rules on the home page): .switch[data-for=id] buttons with data-show. */
+function setupSwitches() {
+    document.querySelectorAll(".switch").forEach(sw => {
+        sw.addEventListener("click", e => {
+            const b = e.target.closest("[data-show]")
+            if (!b) return
+            document.getElementById(sw.dataset.for).dataset.active = b.dataset.show
+            sw.querySelectorAll("[data-show]").forEach(x => x.setAttribute("aria-selected", x === b))
+        })
+    })
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+    setupSwitches()
     buildNav()
     setupTooltips()
 })

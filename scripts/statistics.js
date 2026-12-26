@@ -119,7 +119,7 @@ function renderLeaderboard() {
     ]
     let sort = { key: "wins", dir: -1 }
     const cmpNum = (a, b) => (Number.isNaN(a) ? 1 : Number.isNaN(b) ? -1 : a - b)
-    const host = document.getElementById("leaderboard")
+    const host = document.getElementById("lb-host")
     const maxWins = Math.max(1, ...people.map(p => p.wins))
 
     function draw() {
@@ -135,21 +135,29 @@ function renderLeaderboard() {
         host.innerHTML = `<table class="data sortable leader"><thead><tr>${cols.map(c =>
             `<th scope="col" data-key="${c.key}" class="${c.text ? "" : "num"}" tabindex="0" role="button"${sort.key === c.key ? ` aria-sort="${sort.dir === 1 ? "ascending" : "descending"}"` : ""}>${c.label}</th>`).join("")}</tr></thead><tbody>${rows.map((p, i) => `
             <tr>
-                <td class="name"><span style="color:${colorOf[p.name]}">&#9679;</span> <a href="?person=${encodeURIComponent(p.name)}#sec-people">${E(p.name)}</a></td>
+                <td class="name"><span style="color:${colorOf[p.name]}">&#9679;</span> <a href="?person=${encodeURIComponent(p.name)}">${E(p.name)}</a></td>
                 <td class="num" data-label="Wins"><svg class="winbar" width="${maxWins * 9 + 2}" height="10" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><rect x="0" y="1" width="${p.wins * 9}" height="8" rx="3" fill="${colorOf[p.name]}"/></svg>${p.wins}</td>
                 <td class="num" data-label="Podiums">${p.podiums}</td>
                 <td class="num" data-label="Best cut">${Number.isFinite(p.bestEver) ? `<span class="best">${fmt(p.bestEver)}</span> <small>(${p.bestYear})</small>` : "&ndash;"}</td>
                 <td class="num" data-label="Avg best cut">${Number.isFinite(p.avgBest) ? fmt(p.avgBest) : "&ndash;"}</td>
                 <td class="num" data-label="Years">${p.entries.length}</td>
-            </tr>`).join("")}</tbody></table>`
-        host.querySelectorAll("th[data-key]").forEach(th => {
+            </tr>`).join("")}</tbody></table>
+        <div class="lb-list">
+            <div class="lb-head"><button data-key="name">Person</button><button data-key="wins">Wins</button><button data-key="podiums">Podiums</button><button data-key="bestEver">Best</button></div>
+            ${rows.map(p => `<details>
+                <summary><span><span style="color:${colorOf[p.name]}">&#9679;</span> <strong>${E(p.name)}</strong></span><span>${p.wins}</span><span>${p.podiums}</span><span class="${Number.isFinite(p.bestEver) ? "best" : ""}">${Number.isFinite(p.bestEver) ? fmt(p.bestEver) : "&ndash;"}</span></summary>
+                <div class="more"><span>Best cut year: ${p.bestYear ?? "&ndash;"}</span><span>Avg best cut: ${Number.isFinite(p.avgBest) ? fmt(p.avgBest) : "&ndash;"}</span><span>Years: ${p.entries.length}</span><a href="?person=${encodeURIComponent(p.name)}">Profile</a></div>
+            </details>`).join("")}
+        </div>`
+        host.querySelectorAll(`.lb-head [data-key="${sort.key}"]`).forEach(b => b.setAttribute("aria-sort", sort.dir === 1 ? "ascending" : "descending"))
+        host.querySelectorAll("[data-key]").forEach(th => {
             const go = () => {
                 const key = th.dataset.key
                 const c = cols.find(c => c.key === key)
                 // first click: best first (most wins, thinnest cut, A-Z)
                 sort = sort.key === key ? { key, dir: -sort.dir } : { key, dir: c.asc || c.text ? 1 : -1 }
                 draw()
-                host.querySelector(`th[data-key="${key}"]`).focus()
+                host.querySelector(`th[data-key="${key}"]`)?.focus()
             }
             th.addEventListener("click", go)
             th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go() } })
@@ -167,7 +175,7 @@ function renderLeaderboard() {
 /* ------------------------------------------------------------------ record progression */
 
 function renderRecords() {
-    const host = document.getElementById("records")
+    const host = document.getElementById("records-chart")
     const withCuts = years.filter(y => y.thinnest)
     const vals = withCuts.map(y => y.thinnest.cut)
     const lo = Math.floor((min(vals) - 0.1) * 5) / 5, hi = Math.ceil((max(vals) + 0.1) * 5) / 5
@@ -225,7 +233,7 @@ function renderRecords() {
 /* ------------------------------------------------------------------ winners timeline */
 
 function renderWinners() {
-    const host = document.getElementById("winners")
+    const host = document.getElementById("winners-chart")
     mount(host, w => {
         if (w < 560) {
             return `<ol class="vtl">` + years.map(y => {
@@ -280,41 +288,46 @@ function sparkline(p) {
 
 function renderPeople() {
     const order = people.toSorted((a, b) => b.wins - a.wins || b.podiums - a.podiums || a.name.localeCompare(b.name))
-    document.getElementById("people").innerHTML = order.map(p => {
+    const chips = document.getElementById("person-chips"), select = document.getElementById("person-select"), host = document.getElementById("people-host")
+    chips.innerHTML = order.map(p => `<button class="chip" data-name="${E(p.name)}" style="--c:${colorOf[p.name]}"><i></i>${E(p.name)}</button>`).join("")
+    select.innerHTML = order.map(p => `<option value="${E(p.name)}">${E(p.name)}</option>`).join("")
+
+    function show(name) {
+        const p = personByName[name]
         const first = p.withBest[0], last = p.withBest.at(-1)
-        let trend = `<span class="stat-note">too few years</span>`
+        let trend = "too few years"
         if (p.withBest.length > 1) {
             const d = first.best - last.best
             trend = Math.abs(d) < 0.005 ? "flat" : d > 0
-                ? `<span class="trend-up">&#9650; ${fmt(d)} mm thinner</span>` : `<span class="trend-down">&#9660; ${fmt(-d)} mm thicker</span>`
+                ? `<span class="trend-up">&#9650; ${fmt(d)} thinner</span>` : `<span class="trend-down">&#9660; ${fmt(-d)} thicker</span>`
         }
-        const ordinals = p.entries.map(e => `${e.year} (${ordinal(e.place)})`).join(", ")
-        return `<article class="person" id="person-${encodeURIComponent(p.name)}" data-name="${E(p.name)}" style="--c:${colorOf[p.name]}">
-            <h3>${E(p.name)} <small>${p.wins} win${p.wins === 1 ? "" : "s"}</small></h3>
-            <dl>
-                <dt>Best</dt><dd>${Number.isFinite(p.bestEver) ? `${mm(p.bestEver)} <small>(${p.bestYear})</small>` : "&ndash;"}</dd>
-                <dt>Worst</dt><dd>${Number.isFinite(p.worst) ? mm(p.worst) : "&ndash;"}</dd>
-                <dt>Average</dt><dd>${Number.isFinite(p.avgCut) ? mm(p.avgCut) : "&ndash;"}</dd>
-                <dt>DQ rate</dt><dd>${p.attempts ? `${Math.round(p.failRate * 100)}% <small>(${p.dqs} of ${p.attempts})</small>` : "&ndash;"}</dd>
-                <dt>Trend</dt><dd>${trend}</dd>
-            </dl>
+        const tile = (label, value) => `<div class="pstat"><b>${value}</b><span>${label}</span></div>`
+        host.innerHTML = `<article class="person" style="--c:${colorOf[p.name]}">
+            <h3>${E(p.name)} <small>${p.wins} win${p.wins === 1 ? "" : "s"}, ${p.podiums} podium${p.podiums === 1 ? "" : "s"}</small></h3>
+            <div class="pstats">
+                ${tile("Best cut", Number.isFinite(p.bestEver) ? `${fmt(p.bestEver)} <small>(${p.bestYear})</small>` : "&ndash;")}
+                ${tile("Worst cut", Number.isFinite(p.worst) ? fmt(p.worst) : "&ndash;")}
+                ${tile("Average cut", Number.isFinite(p.avgCut) ? fmt(p.avgCut) : "&ndash;")}
+                ${tile("DQ rate", p.attempts ? `${Math.round(p.failRate * 100)}% <small>(${p.dqs}/${p.attempts})</small>` : "&ndash;")}
+                ${tile("Trend (mm)", trend)}
+                ${tile("Years", p.entries.length)}
+            </div>
             <div class="spark">${sparkline(p)}</div>
-            <p class="stat-note">${ordinals}</p>
+            <ul class="year-list">${p.entries.map(e => `<li>${e.year}: <b>${ordinal(e.place)}</b>${Number.isFinite(e.best) ? ` ${fmt(e.best)}` : ""}</li>`).join("")}</ul>
         </article>`
-    }).join("")
+        chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.name === name))
+        select.value = name
+    }
+    chips.addEventListener("click", e => { const n = e.target.closest("[data-name]")?.dataset.name; if (n) show(n) })
+    select.addEventListener("change", () => show(select.value))
 
     const requested = new URLSearchParams(location.search).get("person")
-    if (requested) {
-        const card = [...document.querySelectorAll(".person")].find(c => c.dataset.name === requested)
-        if (card) {
-            card.classList.add("focus")
-            setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 50)
-        } else {
-            const n = document.createElement("div")
-            n.className = "note"
-            n.textContent = `No one called "${requested}" has competed yet.`
-            document.getElementById("sec-people").insertBefore(n, document.getElementById("people"))
-        }
+    show(personByName[requested] ? requested : order[0].name)
+    if (requested && !personByName[requested]) {
+        const n = document.createElement("div")
+        n.className = "note"
+        n.textContent = `No one called "${requested}" has competed yet.`
+        document.getElementById("sec-people").prepend(n)
     }
 }
 
@@ -374,7 +387,7 @@ function renderH2H() {
     a.value = order[0].name
     b.value = order[1].name
 
-    const host = document.getElementById("h2h")
+    const host = document.getElementById("h2h-chart")
     function draw() {
         const A = personByName[a.value], B = personByName[b.value]
         const summary = document.getElementById("h2h-summary"), note = document.getElementById("h2h-note")
@@ -427,7 +440,30 @@ function renderH2H() {
 
 /* ------------------------------------------------------------------ go */
 
+const TAB_IDS = ["leaderboard", "records", "winners", "people", "cuts", "h2h"]
+function setupTabs() {
+    const tabs = document.getElementById("tabs")
+    const fromHash = () => {
+        const h = location.hash.slice(1).replace(/^sec-/, "").replace(/^dist$/, "cuts")
+        if (TAB_IDS.includes(h)) return h
+        return new URLSearchParams(location.search).get("person") ? "people" : "leaderboard"
+    }
+    const show = id => {
+        TAB_IDS.forEach(t => document.getElementById("sec-" + t).hidden = t !== id)
+        tabs.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-selected", c.dataset.tab === id))
+    }
+    tabs.addEventListener("click", e => {
+        const id = e.target.closest("[data-tab]")?.dataset.tab
+        if (!id) return
+        show(id)
+        history.replaceState(null, "", "#" + id)
+    })
+    window.addEventListener("hashchange", () => show(fromHash()))
+    show(fromHash())
+}
+
 renderHeader()
+setupTabs()
 renderLeaderboard()
 renderRecords()
 renderWinners()

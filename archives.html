@@ -19,13 +19,25 @@
             <h1>Archives</h1>
             <p>Here lies the past competitions</p>
         </div>
+        <div class="chips" id="year-chips" role="tablist" aria-label="Year"></div>
         <div id="tables-div"></div>
     </main>
 
     <script src="./scripts/generate_tables.js"></script>
     <script>
         const tablesDiv = document.getElementById("tables-div")
-        sortedData.years.toReversed().forEach(k => createTable(tablesDiv, k))
+        const chips = document.getElementById("year-chips")
+        const yearList = sortedData.years.toReversed()
+        function show(year) {
+            tablesDiv.innerHTML = ""
+            createTable(tablesDiv, year)
+            chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-selected", c.dataset.year === year))
+            history.replaceState(null, "", "#" + year)
+        }
+        chips.innerHTML = yearList.map(y => `<button class="chip" role="tab" data-year="${y}">${y}</button>`).join("")
+        chips.addEventListener("click", e => { const y = e.target.closest("[data-year]")?.dataset.year; if (y) show(y) })
+        const wanted = location.hash.slice(1)
+        show(yearList.includes(wanted) ? wanted : yearList[0])
     </script>
     <footer class="site-foot">Cut thin. Cut fair. Cut turkey sausage.</footer>
 </body>

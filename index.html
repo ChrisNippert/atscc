@@ -18,8 +18,12 @@
         <div class="hero">
             <h1 id="title">Annual Turkey Sausage Cutting Competition</h1>
         </div>
-        <div class="cols">
-            <section class="card">
+        <div class="chips switch" role="tablist" data-for="home-text">
+            <button class="chip" role="tab" data-show="history" aria-selected="true">History</button>
+            <button class="chip" role="tab" data-show="rules" aria-selected="false">Rules</button>
+        </div>
+        <div class="cols text-cols" id="home-text" data-active="history">
+            <section class="card" data-tab="history">
                 <h3>History</h3>
                 <p>
                     Once upon a time, the Nippert household had a spare turkey sausage in their fridge,
@@ -28,7 +32,7 @@
                     And thus, the Annual Turkey Sausage Cutting Competition was born.
                 </p>
             </section>
-            <section class="card">
+            <section class="card" data-tab="rules">
                 <h3>Rules</h3>
                 <p>
                     Take turns cutting the sausage as thin as possible with at least 80% of the sausage in tact. The thinnest slice after 3 rounds is declared winner. Error is considered +- 0.2mm. If there is a tie, a sudden death round occurs where each contestant must cut yet another slice in a fierce head to head scenario.
@@ -36,16 +40,16 @@
             </section>
         </div>
         <section class="card">
-            <h2>Images</h2>
+            <h3>Images</h3>
             <div class="cols">
-                <figure class="figure" style="margin:0">
+                <figure class="figure">
                     <img src="images/winner.jpg" alt="A winner holding up the sausage">
                     <blockquote>
                         <p>"I like turkey sausage."</p>
                         <footer>- Brian</footer>
                     </blockquote>
                 </figure>
-                <figure class="figure" style="margin:0">
+                <figure class="figure">
                     <img src="images/slice.png" alt="A very thin slice of sausage">
                     <blockquote>
                         <p>"I would have won, but my sausage fingers got in the way."</p>

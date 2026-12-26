@@ -19,43 +19,53 @@
             <h1>Statistics</h1>
             <p id="stats-sub"></p>
         </div>
+        <div class="tabs" role="tablist" id="tabs">
+            <button class="chip" role="tab" data-tab="leaderboard">Leaderboard</button>
+            <button class="chip" role="tab" data-tab="records">Records</button>
+            <button class="chip" role="tab" data-tab="winners">Winners</button>
+            <button class="chip" role="tab" data-tab="people">People</button>
+            <button class="chip" role="tab" data-tab="cuts">Cuts</button>
+            <button class="chip" role="tab" data-tab="h2h">Head to head</button>
+        </div>
         <section class="card" id="sec-leaderboard">
             <h2>All-time leaderboard</h2>
             <p class="lead">Click a column to sort. Thinner is better.</p>
-            <div class="table-scroll" id="leaderboard"></div>
+            <div class="table-scroll" id="lb-host"></div>
             <p class="stat-note" id="leaderboard-note"></p>
         </section>
-        <section class="card" id="sec-records">
+        <section class="card" id="sec-records" hidden>
             <h2>Record progression</h2>
             <p class="lead">The thinnest cut of each year (dots) and the all-time record so far (line).</p>
-            <div class="chart" id="records"></div>
+            <div class="chart" id="records-chart"></div>
             <p class="stat-note" id="records-note"></p>
         </section>
-        <section class="card" id="sec-winners">
+        <section class="card" id="sec-winners" hidden>
             <h2>Winners by year</h2>
-            <div class="chart" id="winners"></div>
+            <div class="chart scroll" id="winners-chart"></div>
             <p class="stat-note" id="winners-note"></p>
         </section>
-        <section class="card" id="sec-people">
+        <section class="card" id="sec-people" hidden>
             <h2>The competitors</h2>
-            <p class="lead">Tap a dot in a sparkline to see that year. Averages and worst cuts use the years with every round recorded.</p>
-            <div class="people-grid" id="people"></div>
+            <div class="person-chips chips" id="person-chips"></div>
+            <select class="pick person-select" id="person-select" aria-label="Competitor"></select>
+            <div id="people-host"></div>
+            <p class="stat-note">Averages and worst cuts use the years with every round recorded. Tap a dot in the sparkline for that year.</p>
         </section>
-        <section class="card" id="sec-dist">
+        <section class="card" id="sec-cuts" hidden>
             <h2>Cut distribution</h2>
             <p class="lead">Every numeric cut ever recorded, in 0.5 mm steps, coloured by who cut it.</p>
             <div class="chart" id="dist"></div>
             <div class="legend" id="dist-legend"></div>
             <p class="stat-note" id="dist-note"></p>
         </section>
-        <section class="card" id="sec-h2h">
+        <section class="card" id="sec-h2h" hidden>
             <h2>Head to head</h2>
             <div class="h2h-controls">
                 <label>Pick <select id="h2h-a"></select></label>
                 <label>and <select id="h2h-b"></select></label>
             </div>
             <div class="h2h-summary" id="h2h-summary"></div>
-            <div class="chart" id="h2h"></div>
+            <div class="chart" id="h2h-chart"></div>
             <p class="stat-note" id="h2h-note"></p>
         </section>
     </main>
