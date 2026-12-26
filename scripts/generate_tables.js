@@ -14,7 +14,7 @@ function createTable(tablesDiv, year) {
         rows = people.map((person, i) => `<tr><th scope="row">${i + 1}</th><td>${link(person)}</td></tr>`)
     } else {
         const rounds = Math.max(...people.map(p => yearData.data[p].cuts.length))
-        head += Array.from({ length: rounds }, (_, n) => `<th scope="col" class="num">Round ${n + 1}</th>`).join("")
+        head += Array.from({ length: rounds }, (_, n) => `<th scope="col" class="num">R<span class="long">ound </span>${n + 1}</th>`).join("")
         rows = people.map((person, i) => {
             const d = yearData.data[person]
             const cells = d.cuts.map(cut => {
