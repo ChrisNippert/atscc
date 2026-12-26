@@ -64,7 +64,7 @@
     <script src="./scripts/generate_tables.js"></script>
     <script>
         const title = document.getElementById("title")
-        title.textContent = ordinal(sortedData.years.at(-1) - 2016) + " " + title.textContent
+        title.textContent = ordinal(sortedData.years.at(-1) - 2019) + " " + title.textContent
         document.title = "ATSCC - " + title.textContent
         createTable(document.getElementById("tables-div"), sortedData.years.at(-1))
     </script>
